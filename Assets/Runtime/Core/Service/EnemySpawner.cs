@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 
 using TestTask_CarX_Developer.ScriptableObjects;
-using TestTask_CarX_Developer.Template;
+using TestTask_CarX_Developer.Templates;
 
 using UnityEngine;
 
@@ -10,22 +10,30 @@ namespace TestTask_CarX_Developer
 {
     public class EnemySpawner
     {
-        private ObjectPool<Enemy> _enemiesPool;
+        private ObjectPool<Enemy> _pool;
         private Dictionary<Enemy, EnemyView> _activeViews;
-        private List<Enemy> _enemiesToRelease;
+        private List<Enemy> _toRelease;
 
-        public IReadOnlyCollection<Enemy> ActiveEnemies => _enemiesPool.ActiveObjects;
+        public IReadOnlyCollection<Enemy> ActiveEnemies => _pool.ActiveObjects;
 
         public EnemySpawner()
         {
-            _enemiesPool = new ObjectPool<Enemy>(() => new Enemy(Kill));
+            _pool = new ObjectPool<Enemy>(() => new Enemy(Kill));
             _activeViews = new Dictionary<Enemy, EnemyView>();
-            _enemiesToRelease = new List<Enemy>();
+            _toRelease = new List<Enemy>();
+        }
+
+        public void Update(float dt)
+        {
+            foreach (Enemy enemy in _pool.ActiveObjects)
+                enemy.Update(dt);
+
+            ProcessReleases();
         }
 
         public Enemy Spawn(EnemyConfig enemyConfig, Transform spawnPoint, Transform target)
         {
-            Enemy presenter = _enemiesPool.Get();
+            Enemy presenter = _pool.Get();
             presenter.Initialize(enemyConfig, spawnPoint.position, target);
 
             if (_activeViews.ContainsKey(presenter))
@@ -46,20 +54,20 @@ namespace TestTask_CarX_Developer
 
         public void Kill(Enemy enemy)
         {
-            _enemiesToRelease.Add(enemy);
+            _toRelease.Add(enemy);
         }
 
-        public void ProcessReleases()
+        private void ProcessReleases()
         {
-            foreach (var enemy in _enemiesToRelease)
+            foreach (var enemy in _toRelease)
             {
                 if (_activeViews.TryGetValue(enemy, out var view))
                     view.gameObject.SetActive(false);
 
-                _enemiesPool.Release(enemy);
+                _pool.Release(enemy);
             }
 
-            _enemiesToRelease.Clear();
+            _toRelease.Clear();
         }
     }
 }

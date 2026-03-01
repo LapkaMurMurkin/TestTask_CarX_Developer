@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace TestTask_CarX_Developer
+namespace TestTask_CarX_Developer.Templates
 {
     public class GizmoPoint : MonoBehaviour
     {

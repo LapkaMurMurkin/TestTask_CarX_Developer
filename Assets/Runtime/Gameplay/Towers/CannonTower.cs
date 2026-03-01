@@ -1,33 +1,44 @@
-﻿using UnityEngine;
+﻿using TestTask_CarX_Developer.ScriptableObjects;
+
+using UnityEngine;
 
 namespace TestTask_CarX_Developer
 {
 	public class CannonTower : Tower
 	{
-		public CannonTower(Vector3 position, float shootInterval, float shootRange) : base(position, shootInterval, shootRange)
-		{
-			
-		}
+		private float _shootAimAngleTreshhold;
+		private float _shootAimAngleTreshholdCos;
+		private float _shootPointAimSpeed;
+		private bool _isTargetAimed;
 
+		public CannonTower(TowerConfig towerConfig, Vector3 startPosition, Quaternion startRotation) : base(towerConfig, startPosition, startRotation)
+		{
+			_shootPointAimSpeed = towerConfig.ShootPointPointingSpeed;
+			_shootAimAngleTreshhold = towerConfig.ShootAngleTreshhold;
+			_shootAimAngleTreshholdCos = Mathf.Cos(_shootAimAngleTreshhold * Mathf.Deg2Rad);
+		}
 
 		public override void Update(float dt)
 		{
-			/* 			if (m_projectilePrefab == null || m_shootPoint == null)
-							return; */
-			/* 
-						foreach (var monster in FindObjectsOfType<Monster>())
-						{
-							if (Vector3.Distance(transform.position, monster.transform.position) > m_range)
-								continue;
+			_shootTimer.Update(dt);
+			_projectileSpawner.Update(dt);
 
-							if (m_lastShotTime + m_shootInterval > Time.time)
-								continue;
+			if (TryAimEnemy(out Vector3 interceptionPoint) is false)
+				return;
 
-							// shot
-							Instantiate(m_projectilePrefab, m_shootPoint.position, m_shootPoint.rotation);
+			SmoothAimAtTarget(interceptionPoint, _shootPointAimSpeed * dt);
 
-							m_lastShotTime = Time.time;
-						} */
+			if (_isTargetAimed)
+				TryShot();
+		}
+
+		protected void SmoothAimAtTarget(Vector3 target, float speed)
+		{
+			Quaternion targetRotation = Quaternion.LookRotation(target - _shootPointPosition);
+			_shootPointRotation = Quaternion.RotateTowards(_shootPointRotation, targetRotation, speed);
+			Vector3 currentDirection = _shootPointRotation * Vector3.forward;
+			Vector3 targetDirection = (target - _shootPointPosition).normalized;
+			_isTargetAimed = Vector3.Dot(currentDirection, targetDirection) >= _shootAimAngleTreshholdCos;
 		}
 	}
 }

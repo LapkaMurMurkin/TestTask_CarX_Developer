@@ -13,8 +13,9 @@ namespace TestTask_CarX_Developer
         [SerializeField] private Transform _enemySpawnPoint;
         [SerializeField] private Transform _enemyTargetPoint;
 
-        private TowerService _towerService;
         private EnemyService _enemyService;
+        private TargetingSystem _targetingSystem;
+        private TowerService _towerService;
 
         private void Awake()
         {
@@ -23,14 +24,17 @@ namespace TestTask_CarX_Developer
 
         private void InitializeGame()
         {
-            _towerService = new TowerService(_gameSettings.InitialTowers,
-                                             _towersSpawnPoint,
-                                             _towersSpawnOffset);
-
             _enemyService = new EnemyService(_gameSettings.Enemy,
                                              _enemySpawnPoint,
                                              _enemyTargetPoint,
                                              _gameSettings.SpawnInterval);
+
+            _targetingSystem = new TargetingSystem(_enemyService.ActiveEnemies);
+
+            _towerService = new TowerService(_targetingSystem,
+                                             _gameSettings.InitialTowers,
+                                             _towersSpawnPoint,
+                                             _towersSpawnOffset);
         }
 
         private void DisposeGame()
@@ -41,8 +45,8 @@ namespace TestTask_CarX_Developer
         private void Update()
         {
             float dt = Time.deltaTime;
-            _towerService.Update(dt);
             _enemyService.Update(dt);
+            _towerService.Update(dt);
         }
 
         private void OnDestroy()

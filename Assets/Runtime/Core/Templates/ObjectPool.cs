@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace TestTask_CarX_Developer.Template
+namespace TestTask_CarX_Developer.Templates
 {
     public class ObjectPool<T>
     {

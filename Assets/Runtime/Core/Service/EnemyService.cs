@@ -1,5 +1,7 @@
+using System.Collections.Generic;
+
 using TestTask_CarX_Developer.ScriptableObjects;
-using TestTask_CarX_Developer.Template;
+using TestTask_CarX_Developer.Templates;
 
 using UnityEngine;
 
@@ -14,6 +16,8 @@ namespace TestTask_CarX_Developer
 
         private EnemySpawner _enemySpawner;
         private Timer _spawnTimer;
+
+        public IReadOnlyCollection<Enemy> ActiveEnemies => _enemySpawner.ActiveEnemies;
 
         public EnemyService(EnemyConfig enemyConfig, Transform spawnPoint, Transform target, float spawnInterval)
         {
@@ -35,10 +39,7 @@ namespace TestTask_CarX_Developer
                 _spawnTimer.SoftReset();
             }
 
-            foreach (Enemy enemy in _enemySpawner.ActiveEnemies)
-                enemy.Update(dt);
-
-            _enemySpawner.ProcessReleases();
+            _enemySpawner.Update(dt);
         }
     }
 }

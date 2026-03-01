@@ -3,7 +3,7 @@ using System;
 
 using Unity.Mathematics;
 
-namespace TestTask_CarX_Developer.Template
+namespace TestTask_CarX_Developer.Templates
 {
     public struct Timer
     {
