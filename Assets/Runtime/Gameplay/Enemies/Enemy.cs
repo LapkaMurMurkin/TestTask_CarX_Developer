@@ -18,14 +18,15 @@ namespace TestTask_CarX_Developer
         private Vector3 _velocity;
         private Transform _target;
 
-        private Vector3 _boundsOffset;
+        private Vector3 _boundsCenterOffset;
 
         private Action<Enemy> _onDeathAction;
 
         public Vector3 Position => _position;
         public Vector3 Velocity => _velocity;
+        public bool IsAlive => _currentHealth > 0;
 
-        public Vector3 BoundsPosition => _position + _boundsOffset;
+        public Vector3 BoundsCenter => _position + _boundsCenterOffset;
 
         public Enemy(Action<Enemy> onDeathAction)
         {
@@ -34,7 +35,7 @@ namespace TestTask_CarX_Developer
 
         public void SetBoundsOffset(Vector3 offset)
         {
-            _boundsOffset = offset;
+            _boundsCenterOffset = offset;
         }
 
         public void Initialize(EnemyConfig enemyConfig, Vector3 position, Transform target)
@@ -63,6 +64,13 @@ namespace TestTask_CarX_Developer
         private void Die()
         {
             _onDeathAction?.Invoke(this);
+        }
+
+        public void TakeDamage(float damage)
+        {
+            _currentHealth -= damage;
+            if (_currentHealth <= 0)
+                Die();
         }
     }
 }

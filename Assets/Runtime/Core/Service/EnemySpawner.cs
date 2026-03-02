@@ -11,15 +11,19 @@ namespace TestTask_CarX_Developer
     public class EnemySpawner
     {
         private ObjectPool<Enemy> _pool;
-        private Dictionary<Enemy, EnemyView> _activeViews;
+        private Dictionary<Enemy, EnemyView> _views;
+        private Dictionary<Collider, Enemy> _colliderToEnemyMap;
         private List<Enemy> _toRelease;
 
         public IReadOnlyCollection<Enemy> ActiveEnemies => _pool.ActiveObjects;
+        public IReadOnlyDictionary<Enemy, EnemyView> EnemyToViewMap => _views;
+        public IReadOnlyDictionary<Collider, Enemy> ColliderToEnemyMap => _colliderToEnemyMap;
 
         public EnemySpawner()
         {
-            _pool = new ObjectPool<Enemy>(() => new Enemy(Kill));
-            _activeViews = new Dictionary<Enemy, EnemyView>();
+            _pool = new ObjectPool<Enemy>(() => new Enemy(Release));
+            _views = new Dictionary<Enemy, EnemyView>();
+            _colliderToEnemyMap = new Dictionary<Collider, Enemy>();
             _toRelease = new List<Enemy>();
         }
 
@@ -36,9 +40,9 @@ namespace TestTask_CarX_Developer
             Enemy presenter = _pool.Get();
             presenter.Initialize(enemyConfig, spawnPoint.position, target);
 
-            if (_activeViews.ContainsKey(presenter))
+            if (_views.ContainsKey(presenter))
             {// reset View
-                EnemyView view = _activeViews[presenter];
+                EnemyView view = _views[presenter];
                 view.transform.position = spawnPoint.position;
                 view.gameObject.SetActive(true);
             }
@@ -46,13 +50,14 @@ namespace TestTask_CarX_Developer
             {// create View
                 EnemyView view = UnityEngine.Object.Instantiate(enemyConfig.ViewPrefab, spawnPoint.position, Quaternion.identity, spawnPoint);
                 view.Initialize(presenter);
-                _activeViews[presenter] = view;
+                _views[presenter] = view;
+                _colliderToEnemyMap[view.Collider] = presenter;
             }
 
             return presenter;
         }
 
-        public void Kill(Enemy enemy)
+        private void Release(Enemy enemy)
         {
             _toRelease.Add(enemy);
         }
@@ -61,7 +66,7 @@ namespace TestTask_CarX_Developer
         {
             foreach (var enemy in _toRelease)
             {
-                if (_activeViews.TryGetValue(enemy, out var view))
+                if (_views.TryGetValue(enemy, out var view))
                     view.gameObject.SetActive(false);
 
                 _pool.Release(enemy);

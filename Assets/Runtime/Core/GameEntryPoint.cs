@@ -15,6 +15,7 @@ namespace TestTask_CarX_Developer
 
         private EnemyService _enemyService;
         private TargetingSystem _targetingSystem;
+        private DamageSystem _damageSystem;
         private TowerService _towerService;
 
         private void Awake()
@@ -30,8 +31,9 @@ namespace TestTask_CarX_Developer
                                              _gameSettings.SpawnInterval);
 
             _targetingSystem = new TargetingSystem(_enemyService.ActiveEnemies);
-
+            _damageSystem = new DamageSystem(_enemyService.ColliderToEnemyMap);
             _towerService = new TowerService(_targetingSystem,
+                                             _damageSystem,
                                              _gameSettings.InitialTowers,
                                              _towersSpawnPoint,
                                              _towersSpawnOffset);

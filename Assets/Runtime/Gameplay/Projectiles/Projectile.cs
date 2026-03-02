@@ -4,14 +4,18 @@ using UnityEngine;
 
 namespace TestTask_CarX_Developer
 {
-    public class Projectile
+    public abstract class Projectile
     {
-        private Vector3 _position;
-        private Quaternion _rotation;
-        private float _speed;
-        private float _damage;
+        protected Vector3 _position;
+        protected Quaternion _rotation;
+        protected float _speed;
+        protected float _damage;
+        protected float _maxLifeTime;
+        protected float _currentLifetime;
 
-        private Action<Projectile> _onDeathAction;
+        private DamageSystem _damageSystem;
+
+        protected Action<Projectile> _onDeathAction;
 
         public Vector3 Position => _position;
         public Quaternion Rotation => _rotation;
@@ -23,24 +27,40 @@ namespace TestTask_CarX_Developer
             _onDeathAction = onDeathAction;
         }
 
-        public void Initialize(Vector3 position, Quaternion rotation, float speed, float damage)
+        public void SetDamageSystem(DamageSystem damageSystem) => _damageSystem = damageSystem;
+
+        public virtual void Initialize(Vector3 position, Quaternion rotation, float speed, float damage, float maxLifeTime)
         {
             _position = position;
             _rotation = rotation;
             _speed = speed;
             _damage = damage;
+            _maxLifeTime = maxLifeTime;
         }
 
         public void Update(float dt)
         {
-            _position += _rotation * Vector3.forward * _speed * dt;
-
-            if (Vector3.Distance(Vector3.zero, _position) > 50)
+            Move(dt);
+            _currentLifetime += dt;
+            if (_position.y < -1 || _currentLifetime >= _maxLifeTime)
                 Die();
         }
 
-        private void Die()
+        public bool TryDealDamage(Collider collider)
         {
+            if (_damageSystem.TryDealDamage(collider, _damage))
+            {
+                Die();
+                return true;
+            }
+
+            return false;
+        }
+
+        protected abstract void Move(float dt);
+        protected void Die()
+        {
+            _currentLifetime = 0;
             _onDeathAction?.Invoke(this);
         }
     }

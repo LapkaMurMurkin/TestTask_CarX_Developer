@@ -9,19 +9,18 @@ namespace TestTask_CarX_Developer
     public class TowerView : MonoBehaviour
     {
         private Tower _presenter;
+        protected ProjectileView _projectilePrefab;
 
-        [SerializeField] private ProjectileView _projectilePrefab;
-        [SerializeField] private Transform _towerYRotation;
-        [SerializeField] private Transform _towerXRotation;
-        [SerializeField] private Transform _shootPoint;
-        [SerializeField] private float _rotationSpeed;
+        [SerializeField] protected Transform _shootPoint;
 
-        private ObjectPool<ProjectileView> _viewPool;
-        private Dictionary<Projectile, ProjectileView> _activeViews;
+        protected ObjectPool<ProjectileView> _viewPool;
+        protected Dictionary<Projectile, ProjectileView> _activeViews;
 
-        public void Initialize(Tower presenter)
+        public virtual void Initialize(Tower presenter, ProjectileView projectilePrefab)
         {
             _presenter = presenter;
+            _projectilePrefab = projectilePrefab;
+
             _viewPool = new ObjectPool<ProjectileView>(
                 createFunc: CreateView,
                 onGet: view => view.gameObject.SetActive(true),
@@ -34,29 +33,21 @@ namespace TestTask_CarX_Developer
             Subscribe();
         }
 
-        private void OnDisable()
+        protected virtual void OnDisable()
         {
             Unsubscribe();
         }
 
-        private void Subscribe()
+        protected void Subscribe()
         {
             _presenter.ProjectileSpawned += AddProjectileView;
             _presenter.ProjectileDestroyed += RemoveProjectileView;
         }
 
-        private void Unsubscribe()
+        protected void Unsubscribe()
         {
             _presenter.ProjectileSpawned -= AddProjectileView;
             _presenter.ProjectileDestroyed -= RemoveProjectileView;
-        }
-
-        protected void Update()
-        {
-            Quaternion shootPointRotation = _presenter.ShootPointRotation;
-            Vector3 eulerAngles = shootPointRotation.eulerAngles;
-            _towerYRotation.localRotation = Quaternion.Euler(0, eulerAngles.y, 0);
-            _towerXRotation.localRotation = Quaternion.Euler(eulerAngles.x, 0, 0);
         }
 
         private ProjectileView CreateView()

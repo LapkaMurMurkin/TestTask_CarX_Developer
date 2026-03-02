@@ -16,15 +16,15 @@ namespace TestTask_CarX_Developer
 
         public IReadOnlyCollection<Projectile> ActiveProjectiles => _pool.ActiveObjects;
 
-        public ProjectileSpawner()
+        public ProjectileSpawner(Func<Action<Projectile>, Projectile> createMethod)
         {
-            _pool = new ObjectPool<Projectile>(() => new Projectile(Release));
+            _pool = new ObjectPool<Projectile>(() => createMethod(Release));
         }
 
-        public Projectile Spawn(Vector3 position, Quaternion rotation, float speed, float damage)
+        public Projectile Spawn(Vector3 position, Quaternion rotation, float speed, float damage, float maxLifeTime)
         {
             Projectile presenter = _pool.Get();
-            presenter.Initialize(position, rotation, speed, damage);
+            presenter.Initialize(position, rotation, speed, damage, maxLifeTime);
             return presenter;
         }
 

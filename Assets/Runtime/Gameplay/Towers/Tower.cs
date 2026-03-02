@@ -20,8 +20,13 @@ namespace TestTask_CarX_Developer
         protected float _shootRange;
         protected float _projectileSpeed;
         protected float _projectileDamage;
+        protected float _projectileMaxLifeTime;
+
+        protected Vector3 _barrel;
+        protected float _barrelLength;
 
         protected TargetingSystem _targetingSystem;
+        protected DamageSystem _damageSystem;
         protected Enemy _closestEnemy;
 
         protected ProjectileSpawner _projectileSpawner;
@@ -45,16 +50,20 @@ namespace TestTask_CarX_Developer
             _shootRange = towerConfig.ShootRange;
             _projectileSpeed = towerConfig.ProjectileSpeed;
             _projectileDamage = towerConfig.ProjectileDamage;
+            _projectileMaxLifeTime = towerConfig.ProjectileMaxLifeTime;
 
-            _projectileSpawner = new ProjectileSpawner();
+            _projectileSpawner = new ProjectileSpawner(CreateProjectile);
             _shootTimer = new Timer(_shootInterval, _shootInterval);
         }
 
         public void SetTargetingSystem(TargetingSystem targetingSystem) => _targetingSystem = targetingSystem;
+        public void SetDamageSystem(DamageSystem damageSystem) => _damageSystem = damageSystem;
         public void SetShootPoint(Vector3 position, Quaternion rotation)
         {
             _shootPointPosition = position;
             _shootPointRotation = rotation;
+            _barrel = VectorMath.ClosestPointToLine(_position, Vector3.up, _shootPointPosition, -(_shootPointRotation * Vector3.forward));
+            _barrelLength = (_shootPointPosition - _barrel).magnitude;
         }
 
         public virtual void Update(float dt)
@@ -62,17 +71,16 @@ namespace TestTask_CarX_Developer
             _shootTimer.Update(dt);
             _projectileSpawner.Update(dt);
 
-            if (TryAimEnemy(out Vector3 interceptionPoint))
+            if (TryFindTarget() is false)
                 return;
 
-            _shootPointRotation = Quaternion.LookRotation(interceptionPoint - _shootPointPosition);
+            AimAtTarget(_closestEnemy.Position);
 
             TryShot();
         }
 
-        protected bool TryAimEnemy(out Vector3 interceptionPoint)
+        protected virtual bool TryFindTarget()
         {
-            interceptionPoint = Vector3.zero;
             _closestEnemy = _targetingSystem.GetClosestEnemy(_position);
             if (_closestEnemy is null)
                 return false;
@@ -80,11 +88,13 @@ namespace TestTask_CarX_Developer
             if (Vector3.Distance(_position, _closestEnemy.Position) > _shootRange)
                 return false;
 
-            bool result = _targetingSystem.GetInterceptionPoint(_closestEnemy.BoundsPosition, _position, _closestEnemy.Velocity, _projectileSpeed, out interceptionPoint);
-            if (result is false)
-                return false;
-
             return true;
+        }
+
+        protected void AimAtTarget(Vector3 target)
+        {
+            _shootPointRotation = Quaternion.LookRotation(target - _shootPointPosition);
+            _shootPointPosition = _barrel + _shootPointRotation * Vector3.forward * _barrelLength;
         }
 
         protected Projectile TryShot()
@@ -92,10 +102,13 @@ namespace TestTask_CarX_Developer
             if (_shootTimer.IsFinished is false)
                 return null;
 
-            Projectile projectile = _projectileSpawner.Spawn(_shootPointPosition, _shootPointRotation, _projectileSpeed, _projectileDamage);
+            Projectile projectile = _projectileSpawner.Spawn(_shootPointPosition, _shootPointRotation, _projectileSpeed, _projectileDamage, _projectileMaxLifeTime);
+            projectile.SetDamageSystem(_damageSystem);
             ProjectileSpawned?.Invoke(projectile);
             _shootTimer.HardReset();
             return projectile;
         }
+
+        protected abstract Projectile CreateProjectile(Action<Projectile> onRelease);
     }
 }

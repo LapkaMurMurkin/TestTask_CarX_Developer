@@ -18,6 +18,8 @@ namespace TestTask_CarX_Developer
         private Timer _spawnTimer;
 
         public IReadOnlyCollection<Enemy> ActiveEnemies => _enemySpawner.ActiveEnemies;
+        public IReadOnlyDictionary<Enemy, EnemyView> EnemyToViewMap => _enemySpawner.EnemyToViewMap;
+        public IReadOnlyDictionary<Collider, Enemy> ColliderToEnemyMap => _enemySpawner.ColliderToEnemyMap;
 
         public EnemyService(EnemyConfig enemyConfig, Transform spawnPoint, Transform target, float spawnInterval)
         {

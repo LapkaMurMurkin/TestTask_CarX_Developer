@@ -11,10 +11,12 @@ namespace TestTask_CarX_Developer
         private HashSet<Tower> _activeTowers;
         private TowerSpawner _towerSpawner;
         private TargetingSystem _targetingSystem;
+        private DamageSystem _damageSystem;
 
-        public TowerService(TargetingSystem targetingSystem, IReadOnlyList<TowerConfig> initialTowers, Transform spawnPoint, Vector3 spawnOffset)
+        public TowerService(TargetingSystem targetingSystem, DamageSystem damageSystem, IReadOnlyList<TowerConfig> initialTowers, Transform spawnPoint, Vector3 spawnOffset)
         {
             _targetingSystem = targetingSystem;
+            _damageSystem = damageSystem;
             _activeTowers = new HashSet<Tower>();
             _towerSpawner = new TowerSpawner();
 
@@ -28,6 +30,7 @@ namespace TestTask_CarX_Developer
             {
                 Tower newTower = _towerSpawner.Spawn(towerConfig, spawnPosition, spawnPoint);
                 newTower.SetTargetingSystem(_targetingSystem);
+                newTower.SetDamageSystem(_damageSystem);
                 _activeTowers.Add(newTower);
                 spawnPosition += spawnOffset;
             }

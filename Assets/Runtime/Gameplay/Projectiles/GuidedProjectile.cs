@@ -1,41 +1,40 @@
-﻿using UnityEngine;
-using System.Collections;
+﻿using System;
 
-public class GuidedProjectile : MonoBehaviour
+using UnityEngine;
+
+namespace TestTask_CarX_Developer
 {
-	public GameObject m_target;
-	public float m_speed = 0.2f;
-	public int m_damage = 10;
-
-	void Update()
+	public class GuidedProjectile : Projectile
 	{
-		if (m_target == null)
+		private Enemy _target;
+		private Vector3 _lastTargetPosition;
+
+		public GuidedProjectile(Action<Projectile> onDeathAction) : base(onDeathAction)
 		{
-			Destroy(gameObject);
-			return;
 		}
 
-		var translation = m_target.transform.position - transform.position;
-		if (translation.magnitude > m_speed)
+		public override void Initialize(Vector3 position, Quaternion rotation, float speed, float damage, float maxLifeTime)
 		{
-			translation = translation.normalized * m_speed;
+			base.Initialize(position, rotation, speed, damage, maxLifeTime);
+			_lastTargetPosition = position;
 		}
 
-		transform.Translate(translation);
-	}
+		public void SetTarget(Enemy enemy) => _target = enemy;
 
-	void OnTriggerEnter(Collider other)
-	{
-		var monster = other.gameObject.GetComponent<Enemy>();
-		if (monster == null)
-			return;
-
-		monster.m_hp -= m_damage;
-		if (monster.m_hp <= 0)
+		protected override void Move(float dt)
 		{
-			Destroy(monster.gameObject);
-		}
+			if (_target is not null)
+			{
+				if (_target.IsAlive)
+					_lastTargetPosition = _target.BoundsCenter;
+				else
+					_target = null;
+			}
 
-		Destroy(gameObject);
+			_position = Vector3.MoveTowards(_position, _lastTargetPosition, _speed * dt);
+
+			if (_position == _lastTargetPosition)
+				Die();
+		}
 	}
 }

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 namespace TestTask_CarX_Developer.ScriptableObjects

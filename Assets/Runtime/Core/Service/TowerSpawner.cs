@@ -19,7 +19,7 @@ namespace TestTask_CarX_Developer
         {
             Tower presenter = config.CreatePresenter(position, Quaternion.identity);
             TowerView view = Object.Instantiate(config.ViewPrefab, position, Quaternion.identity, parent);
-            view.Initialize(presenter);
+            view.Initialize(presenter, config.ProjectilePrefab);
 
             _towers.Add(presenter, view);
 
