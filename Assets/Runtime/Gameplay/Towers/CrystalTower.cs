@@ -1,6 +1,4 @@
-﻿using System;
-
-using TestTask_CarX_Developer.ScriptableObjects;
+﻿using TestTask_CarX_Developer.ScriptableObjects;
 
 using UnityEngine;
 
@@ -8,21 +6,14 @@ namespace TestTask_CarX_Developer
 {
 	public class CrystalTower : Tower
 	{
-		public CrystalTower(TowerConfig towerConfig, Vector3 startPosition, Quaternion startRotation) : base(towerConfig, startPosition, startRotation)
-		{
-			ProjectileSpawned += SetTarget;
-		}
+		public CrystalTower(TowerConfig towerConfig, Vector3 startPosition, Quaternion startRotation) : base(towerConfig, startPosition, startRotation) { }
 
-		protected override Projectile CreateProjectile(Action<Projectile> onRelease)
+		protected override ProjectileContext CreateProjectileContext()
 		{
-			GuidedProjectile projectile = new GuidedProjectile(onRelease);
-			return new GuidedProjectile(onRelease);
-		}
-
-		private void SetTarget(Projectile projectile)
-		{
-			if (projectile is GuidedProjectile gProjectile)
-				gProjectile.SetTarget(_closestEnemy);
+			return new GuidedProjectileContext
+			{
+				Target = _closestEnemy
+			};
 		}
 	}
 }

@@ -1,6 +1,4 @@
-﻿using System;
-
-using TestTask_CarX_Developer.ScriptableObjects;
+﻿using TestTask_CarX_Developer.ScriptableObjects;
 
 using UnityEngine;
 
@@ -23,10 +21,13 @@ namespace TestTask_CarX_Developer
 			_ballisticProjectileGravity = Vector3.down * towerConfig.BallisticProjectileGravity;
 		}
 
-		protected override Projectile CreateProjectile(Action<Projectile> onRelease)
+		protected override ProjectileContext CreateProjectileContext()
 		{
-			CannonProjectile projectile = new CannonProjectile(onRelease, IsBallisticMode, _ballisticProjectileGravity);
-			return projectile;
+			return new CannonProjectileContext
+			{
+				IsBallisticMode = IsBallisticMode,
+				Gravity = _ballisticProjectileGravity
+			};
 		}
 
 		public override void Update(float dt)
@@ -45,14 +46,14 @@ namespace TestTask_CarX_Developer
 				if (TryBallisticAimEnemy(out interceptionPoint, out Vector3 launchVelocity) is false)
 					return;
 
-				SmoothAimAtTarget(launchVelocity, _shootPointAimSpeed * dt);
+				SmoothBarrelRotation(launchVelocity, _shootPointAimSpeed * dt);
 			}
 			else
 			{
 				if (TryAimEnemy(out interceptionPoint) is false)
 					return;
 
-				SmoothAimAtTarget(interceptionPoint - _barrel, _shootPointAimSpeed * Time.deltaTime);
+				SmoothBarrelRotation(interceptionPoint - _barrel, _shootPointAimSpeed * dt);
 			}
 
 			if (_isTargetAimed)
@@ -72,23 +73,16 @@ namespace TestTask_CarX_Developer
 
 		protected virtual bool TryAimEnemy(out Vector3 interceptionPoint)
 		{
-			return _targetingSystem.GetInterceptionPoint(_closestEnemy.BoundsCenter, _position, _closestEnemy.Velocity, _projectileSpeed, out interceptionPoint);
+			return _targetingSystem.GetInterceptionPoint(_closestEnemy.BoundsCenter, _shootPointPosition, _closestEnemy.Velocity, _projectileSpeed, out interceptionPoint);
 		}
 
-		protected void SmoothAimAtTarget(Vector3 lookRotation, float rotationSpeed)
+		protected void SmoothBarrelRotation(Vector3 lookRotation, float rotationSpeed)
 		{
 			Quaternion targetRotation = Quaternion.LookRotation(lookRotation);
 			_shootPointRotation = Quaternion.RotateTowards(_shootPointRotation, targetRotation, rotationSpeed);
 			_shootPointPosition = _barrel + _shootPointRotation * Vector3.forward * _barrelLength;
 			float angleToTarget = Quaternion.Angle(_shootPointRotation, targetRotation);
 			_isTargetAimed = angleToTarget <= _shootPointAimAngleTreshhold;
-
-			/* 			_shootPointRotation = Quaternion.LookRotation(target - _shootPointPosition);
-						_shootPointPosition = _barrel + _shootPointRotation * Vector3.forward * _barrelLength;
-
-						_shootPointRotation = Quaternion.RotateTowards(_shootPointRotation, targetRotation, rotationSpeed);
-						float angleToTarget = Quaternion.Angle(_shootPointRotation, targetRotation);
-						_isTargetAimed = angleToTarget <= _shootPointAimAngleTreshhold; */
 		}
 	}
 }

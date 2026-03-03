@@ -28,6 +28,7 @@ namespace TestTask_CarX_Developer
         }
 
         public void SetDamageSystem(DamageSystem damageSystem) => _damageSystem = damageSystem;
+        public abstract void SetContext(ProjectileContext context);
 
         public virtual void Initialize(Vector3 position, Quaternion rotation, float speed, float damage, float maxLifeTime)
         {
@@ -46,6 +47,8 @@ namespace TestTask_CarX_Developer
                 Die();
         }
 
+        protected abstract void Move(float dt);
+
         public bool TryDealDamage(Collider collider)
         {
             if (_damageSystem.TryDealDamage(collider, _damage))
@@ -57,7 +60,7 @@ namespace TestTask_CarX_Developer
             return false;
         }
 
-        protected abstract void Move(float dt);
+
         protected void Die()
         {
             _currentLifetime = 0;

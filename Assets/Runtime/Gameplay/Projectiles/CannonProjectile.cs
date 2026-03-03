@@ -6,20 +6,20 @@ namespace TestTask_CarX_Developer
 {
 	public class CannonProjectile : Projectile
 	{
+		private bool _isBallisticMode;
 		private Vector3 _ballisticGravity;
 		private Vector3 _ballisticVelocity;
-		private bool _isBallisticMode;
 
-		public CannonProjectile(Action<Projectile> onDeathAction, bool isBallisticMode, Vector3 ballisticGravity) : base(onDeathAction)
-		{
-			_isBallisticMode = isBallisticMode;
-			_ballisticGravity = ballisticGravity;
-		}
+		public CannonProjectile(Action<Projectile> onDeathAction) : base(onDeathAction) { }
 
-		public override void Initialize(Vector3 position, Quaternion rotation, float speed, float damage, float maxLifeTime)
+		public override void SetContext(ProjectileContext context)
 		{
-			base.Initialize(position, rotation, speed, damage, maxLifeTime);
-			_ballisticVelocity = _rotation * Vector3.forward * _speed;
+			if (context is CannonProjectileContext cannonContext)
+			{
+				_isBallisticMode = cannonContext.IsBallisticMode;
+				_ballisticGravity = cannonContext.Gravity;
+				_ballisticVelocity = _rotation * Vector3.forward * _speed;
+			}
 		}
 
 		protected override void Move(float dt)

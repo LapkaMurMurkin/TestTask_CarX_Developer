@@ -52,7 +52,7 @@ namespace TestTask_CarX_Developer
             _projectileDamage = towerConfig.ProjectileDamage;
             _projectileMaxLifeTime = towerConfig.ProjectileMaxLifeTime;
 
-            _projectileSpawner = new ProjectileSpawner(CreateProjectile);
+            _projectileSpawner = new ProjectileSpawner(towerConfig.CreateProjectile);
             _shootTimer = new Timer(_shootInterval, _shootInterval);
         }
 
@@ -104,11 +104,12 @@ namespace TestTask_CarX_Developer
 
             Projectile projectile = _projectileSpawner.Spawn(_shootPointPosition, _shootPointRotation, _projectileSpeed, _projectileDamage, _projectileMaxLifeTime);
             projectile.SetDamageSystem(_damageSystem);
+            projectile.SetContext(CreateProjectileContext());
             ProjectileSpawned?.Invoke(projectile);
             _shootTimer.HardReset();
             return projectile;
         }
 
-        protected abstract Projectile CreateProjectile(Action<Projectile> onRelease);
+        protected abstract ProjectileContext CreateProjectileContext();
     }
 }

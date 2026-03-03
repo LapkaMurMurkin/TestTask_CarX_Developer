@@ -17,7 +17,7 @@ namespace TestTask_CarX_Developer
 
         public Tower Spawn(TowerConfig config, Vector3 position, Transform parent = null)
         {
-            Tower presenter = config.CreatePresenter(position, Quaternion.identity);
+            Tower presenter = config.CreateTower(position, Quaternion.identity);
             TowerView view = Object.Instantiate(config.ViewPrefab, position, Quaternion.identity, parent);
             view.Initialize(presenter, config.ProjectilePrefab);
 

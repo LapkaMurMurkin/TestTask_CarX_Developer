@@ -39,9 +39,10 @@ namespace TestTask_CarX_Developer
             _towerXRotation.localRotation = Quaternion.Euler(eulerAngles.x, 0, 0);
         }
 
-/*         private void OnValidate()
+        private void OnValidate()
         {
-            IsBallisticMode = _isBallisticMode;
-        } */
+            if (_presenter != null)
+                _presenter.IsBallisticMode = _isBallisticMode;
+        }
     }
 }

@@ -9,17 +9,21 @@ namespace TestTask_CarX_Developer
 		private Enemy _target;
 		private Vector3 _lastTargetPosition;
 
-		public GuidedProjectile(Action<Projectile> onDeathAction) : base(onDeathAction)
-		{
-		}
+		public GuidedProjectile(Action<Projectile> onDeathAction) : base(onDeathAction) { }
 
-		public override void Initialize(Vector3 position, Quaternion rotation, float speed, float damage, float maxLifeTime)
+/* 		public override void Initialize(Vector3 position, Quaternion rotation, float speed, float damage, float maxLifeTime)
 		{
 			base.Initialize(position, rotation, speed, damage, maxLifeTime);
 			_lastTargetPosition = position;
-		}
+		} */
 
-		public void SetTarget(Enemy enemy) => _target = enemy;
+		public override void SetContext(ProjectileContext context)
+		{
+			if (context is GuidedProjectileContext guidedContext)
+			{
+				_target = guidedContext.Target;
+			}
+		}
 
 		protected override void Move(float dt)
 		{

@@ -1,4 +1,6 @@
 
+using System;
+
 using UnityEngine;
 
 namespace TestTask_CarX_Developer.ScriptableObjects
@@ -13,6 +15,7 @@ namespace TestTask_CarX_Developer.ScriptableObjects
         [field: SerializeField] public float ProjectileDamage { get; private set; } = 5;
         [field: SerializeField] public float ProjectileMaxLifeTime { get; private set; } = 5;
 
-        public abstract Tower CreatePresenter(Vector3 position, Quaternion rotation);
+        public abstract Tower CreateTower(Vector3 position, Quaternion rotation);
+        public abstract Projectile CreateProjectile(Action<Projectile> onRelease);
     }
 }
